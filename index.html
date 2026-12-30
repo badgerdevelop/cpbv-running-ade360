@@ -216,8 +216,14 @@ nav button[aria-current="page"]{border-top-color:var(--b-seam); color:var(--b-t1
     <details><summary id="donesum">끝낸 일 0</summary><ul id="done" class="panel"></ul></details>
   </section>
 </div>
+<div id="v-plan" hidden>
+  <section class="sec" aria-labelledby="h-plan">
+    <div class="sec-h"><h2 id="h-plan">시간표</h2><span id="plancount"></span></div>
+    <ul id="plan" class="panel"></ul>
+  </section>
+</div>
 </main>
-<nav aria-label="화면"><button type="button" data-v="today" aria-current="page">오늘</button><button type="button" data-v="acc">계정</button><button type="button" data-v="todo">할 일</button></nav>
+<nav aria-label="화면"><button type="button" data-v="today" aria-current="page">오늘</button><button type="button" data-v="acc">계정</button><button type="button" data-v="todo">할 일</button><button type="button" data-v="plan">시간표</button></nav>
 <script type="module">
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -367,7 +373,7 @@ function linkRow(title, sub, state, bad, onclick) {
 }
 
 function show(view) {
-  for (const v of ["today", "acc", "one", "todo"]) $("v-" + v).hidden = v !== view;
+  for (const v of ["today", "acc", "one", "todo", "plan"]) $("v-" + v).hidden = v !== view;
   const tab = view === "one" ? "acc" : view;
   for (const b of document.querySelectorAll("nav button")) b.toggleAttribute("aria-current", false), b.dataset.v === tab && b.setAttribute("aria-current", "page");
   scrollTo(0, 0);
@@ -418,6 +424,14 @@ function renderStatus(v) {
       running ? `${cur.step} 도는 중` : miss ? `안 받음 ${miss}` : nDone(a) === STEPS.length ? "완료" : "남음",
       running || miss > 0 || nDone(a) < STEPS.length, () => openAccount(a.name));
   }) : [el("li", "empty", "아직 올라온 결과가 없습니다.")]));
+  const plan = (v && v.schedule) || [], wrong = plan.filter(x => x.bad).length;
+  $("plancount").textContent = wrong ? `문제 ${wrong}건` : "";
+  $("plan").replaceChildren(...(plan.length ? plan.map(x => {
+    const li = el("li", "kv"), t = el("span", "t");
+    t.append(el("b", "n", x.name), el("span", "d", [x.when, x.last && "마지막 " + x.last, x.next && "다음 " + x.next].filter(Boolean).join(" · ")));
+    li.append(t, el("span", "state" + (x.bad ? " bad" : ""), x.state));
+    return li;
+  }) : [el("li", "empty", "아직 올라온 시간표가 없습니다.")]));
   if (open_) renderOne();
 }
 
