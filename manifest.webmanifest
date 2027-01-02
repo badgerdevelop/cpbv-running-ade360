@@ -1,1 +1,14 @@
-{"name": "CPBV Running", "short_name": "CPBV Running", "start_url": "./", "display": "standalone", "background_color": "#0F0E0D", "theme_color": "#0F0E0D", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
+{
+  "id": "./",
+  "name": "CPBV Running",
+  "short_name": "CPBV Running",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "./icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ]
+}
